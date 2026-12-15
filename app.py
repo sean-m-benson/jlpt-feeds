@@ -216,6 +216,12 @@ def render_feed(level, host):
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
+        self._serve(send_body=True)
+
+    def do_HEAD(self):
+        self._serve(send_body=False)
+
+    def _serve(self, send_body):
         path = self.path.split("?")[0]
         if path == "/healthz":
             body = b"ok"
@@ -223,7 +229,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Type", "text/plain")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
-            self.wfile.write(body)
+            if send_body:
+                self.wfile.write(body)
             return
         m = re.fullmatch(r"/feed/(n[1-5])\.xml", path)
         if not m:
@@ -236,7 +243,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/rss+xml; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(body)
+        if send_body:
+            self.wfile.write(body)
 
     def log_message(self, *args):
         pass

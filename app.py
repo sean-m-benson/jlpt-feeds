@@ -31,6 +31,7 @@ from xml.sax.saxutils import escape, quoteattr
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.environ.get("CONFIG_PATH", os.path.join(HERE, "config.json"))
+ART_DIR = os.path.join(HERE, "art")
 CLASSIFICATIONS_PATH = os.environ.get("CLASSIFICATIONS_PATH", "/data/classifications.json")
 POLL_SECONDS = int(os.environ.get("POLL_SECONDS", "1800"))
 PORT = int(os.environ.get("PORT", "8080"))
@@ -189,6 +190,13 @@ def render_feed(level, host):
            "merged from all source shows.</description>",
            "<language>ja</language>",
            f"<lastBuildDate>{formatdate()}</lastBuildDate>"]
+    art_file = os.path.join(ART_DIR, level.lower() + ".png")
+    if os.path.exists(art_file):
+        art_url = f"{base}/art/{level.lower()}.png"
+        out.append(f'<itunes:image href="{escape(art_url)}"/>')
+        out.append(f"<image><url>{escape(art_url)}</url>"
+                   f"<title>JLPT {level} - Japanese listening (all shows)</title>"
+                   f"<link>{escape(base)}/</link></image>")
     for ep in items:
         out.append("<item>")
         out.append(f"<title>{escape('[' + ep['show'] + '] ' + ep['title'])}</title>")
@@ -227,6 +235,21 @@ class Handler(BaseHTTPRequestHandler):
             body = b"ok"
             self.send_response(200)
             self.send_header("Content-Type", "text/plain")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            if send_body:
+                self.wfile.write(body)
+            return
+        m = re.fullmatch(r"/art/(n[1-5])\.png", path)
+        if m:
+            fpath = os.path.join(ART_DIR, m.group(1) + ".png")
+            if not os.path.exists(fpath):
+                self.send_error(404)
+                return
+            with open(fpath, "rb") as fh:
+                body = fh.read()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             if send_body:

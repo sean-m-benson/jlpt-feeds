@@ -37,7 +37,7 @@ POLL_SECONDS = int(os.environ.get("POLL_SECONDS", "1800"))
 PORT = int(os.environ.get("PORT", "8080"))
 LEVELS = ["N1", "N2", "N3", "N4", "N5"]
 PER_SOURCE_CAP = 1500
-PER_FEED_CAP = 1000
+PER_FEED_CAP = 5000
 USER_AGENT = "jlpt-feeds/1.0"
 ITUNES = "{http://www.itunes.com/dtds/podcast-1.0.dtd}"
 EPOCH = datetime.min.replace(tzinfo=timezone.utc)
